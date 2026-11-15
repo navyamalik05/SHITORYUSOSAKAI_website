@@ -46,6 +46,10 @@ ALLOWED_ADMIN_EMAILS = {
     'hanshi18@gmail.com',
 }
 
+ALLOWED_TRAINING_EMAILS = {
+    'budososakaitora@gmail.com',
+}
+
 ALLOWED_MEDIA_TYPES = {
     'image/jpeg': 'image',
     'image/png': 'image',
@@ -71,6 +75,18 @@ CURRICULUM_FILES = {
     'iaido': {'document': 'iaido-curriculum.wbsk', 'preview': 'iaido-preview.wbsk', 'download': 'Iaido-Tora-Ryu-Sosa-Kai-Curriculum.pdf'},
     'taijutsu': {'document': 'taijutsu-curriculum.wbsk', 'preview': 'taijutsu-preview.wbsk', 'download': 'Tai-Jutsu-Godai-Ryu-Sosa-Kai-Curriculum.pdf'},
     'ninpo': {'document': 'ninpo-curriculum.wbsk', 'preview': 'ninpo-preview.wbsk', 'download': 'Yukibushi-Ninpo-Kai-Curriculum.pdf'},
+}
+
+TRAINING_MATERIAL_FILES = {
+    'karatedo': {
+        'terminology': {'document': 'karatedo-terminology.wbsk', 'download': 'KarateDo-Terminology-English.pdf'},
+        'bowing-procedure': {'document': 'karatedo-bowing-procedure.wbsk', 'download': 'KarateDo-Bowing-Procedure.pdf'},
+        'dojo-kun': {'document': 'karatedo-dojo-kun.wbsk', 'download': 'KarateDo-Dojo-Kun.pdf'},
+        'soji': {'document': 'karatedo-kihon-dosa-soji.wbsk', 'download': 'KarateDo-Kihon-Dosa-Soji.pdf'},
+        'tachi-kata': {'document': 'karatedo-kihon-dosa-tachi-kata.wbsk', 'download': 'KarateDo-Kihon-Dosa-Tachi-Kata.pdf'},
+        'fundamentals': {'document': 'karatedo-kihon-dosa-fundamentals.wbsk', 'download': 'KarateDo-Kihon-Dosa-Fundamentals.pdf'},
+        'shoshinsha': {'document': 'karatedo-kihon-dosa-shoshinsha.wbsk', 'download': 'KarateDo-Kihon-Dosa-Shoshinsha.pdf'},
+    },
 }
 
 # Initialize database
@@ -259,6 +275,28 @@ def decrypt_curriculum(program, password, asset='document'):
     return plaintext
 
 
+def decrypt_training_material(program, material, password):
+    protected_file = TRAINING_MATERIAL_FILES[program][material]
+    encrypted_path = os.path.join(PROTECTED_CURRICULA_DIR, protected_file['document'])
+    with open(encrypted_path, 'rb') as encrypted_file:
+        payload = encrypted_file.read()
+
+    if len(payload) < 33 or payload[:4] != b'WBSK':
+        raise ValueError('Invalid protected training material')
+
+    salt = payload[4:20]
+    nonce = payload[20:32]
+    ciphertext = payload[32:]
+    key = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=390000,
+    ).derive(password.encode('utf-8'))
+    associated_data = f'{program}-material-{material}'
+    return AESGCM(key).decrypt(nonce, ciphertext, associated_data.encode('utf-8'))
+
+
 def normalized_programs(values):
     if values == '*':
         return sorted(TRAINING_PROGRAMS)
@@ -382,7 +420,11 @@ def training_login():
         administrator = True
     else:
         member = safe_json_environment('TRAINING_MEMBER_CREDENTIALS').get(username)
-        if not isinstance(member, dict) or not password_matches(password, member.get('password') or member.get('password_hash')):
+        member_password = member.get('password') or member.get('password_hash') if isinstance(member, dict) else None
+        shared_training_password = os.environ.get('TRAINING_MEMBER_SHARED_PASSWORD') or configured_admin_password
+        has_member_access = password_matches(password, member_password)
+        has_shared_access = username in ALLOWED_TRAINING_EMAILS and password_matches(password, shared_training_password)
+        if not has_member_access and not has_shared_access:
             return jsonify({'error': 'Invalid member ID or password'}), 401
 
     session.pop('training_username', None)
@@ -480,6 +522,42 @@ def training_curriculum_preview(program):
         return jsonify({'error': 'This curriculum is temporarily unavailable'}), 503
 
     response = send_file(BytesIO(preview), mimetype='image/jpeg', max_age=0)
+    response.headers['Cache-Control'] = 'private, no-store, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@app.route('/api/training/material/<program>/<material>', methods=['GET'])
+@training_required
+def training_material_document(program, material):
+    program = clean_text(program, 40).lower()
+    material = clean_text(material, 80).lower()
+    if program not in TRAINING_MATERIAL_FILES or material not in TRAINING_MATERIAL_FILES[program]:
+        return jsonify({'error': 'Unknown training material'}), 404
+
+    unlocked = set(normalized_programs(session.get('training_programs', [])))
+    if program not in unlocked:
+        return jsonify({'error': 'Enter this program password first'}), 403
+
+    configured_password = safe_json_environment('TRAINING_PROGRAM_PASSWORDS').get(program)
+    if not configured_password:
+        return jsonify({'error': 'Access for this program has not been configured yet'}), 503
+
+    try:
+        document = decrypt_training_material(program, material, str(configured_password))
+    except (OSError, ValueError):
+        app.logger.exception('Protected training material could not be opened: %s/%s', program, material)
+        return jsonify({'error': 'This training material is temporarily unavailable'}), 503
+
+    file_info = TRAINING_MATERIAL_FILES[program][material]
+    response = send_file(
+        BytesIO(document),
+        mimetype='application/pdf',
+        download_name=file_info['download'],
+        as_attachment=request.args.get('download') == '1',
+        max_age=0,
+    )
     response.headers['Cache-Control'] = 'private, no-store, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['X-Content-Type-Options'] = 'nosniff'

@@ -7,7 +7,7 @@ const disciplines = [
     name: 'KarateDō',
     logo: '/images/logo-karatedo.jpg',
     curriculumTitle: 'KarateDō Shitō-Ryū Sosa-Kai Curriculum',
-    description: 'KarateDō developed in Okinawa through the martial traditions of Naha, Shuri, and Tomari. World Budō Sosa-Kai preserves the traditional Kata and training curriculum of Sōke Kenwa Mabuni and passes this technical and historical legacy to future generations as part of its commitment to Budō.',
+    description: 'KarateDō developed in Okinawa, particularly in the regions of Naha, Shuri, and Tomari, whose martial traditions contributed to the evolution of this art. World Budō Sosa-Kai remains committed to preserving and transmitting the traditional Kata and training curriculum of Sōke Kenwa Mabuni, drawing upon the teachings and guidance received from Daishi Murata. Our purpose is to preserve this technical and historical legacy and pass it faithfully to future generations as part of our commitment to Budō.',
     topics: ['KarateDō Terminology', 'Bowing Procedure', 'Junbi-Undō', 'Kihon-Dōsa', 'Kata', 'Bunkai-Kumite', 'Kumite', 'Kuro-Obi Chart', 'Ranking Requirements'],
     ranks: ['Jū-Kyū (10) to Kyū-Kyū (9)', 'Kyū-Kyū (9) to Hachi-Kyū (8)', 'Hachi-Kyū (8) to Nana-Kyū (7)', 'Nana-Kyū (7) to Roku-Kyū (6)', 'Roku-Kyū (6) to Go-Kyū (5)', 'Go-Kyū (5) to Yon-Kyū (4)', 'Yon-Kyū (4) to San-Kyū (3)', 'San-Kyū (3) to Ni-Kyū (2)', 'Ni-Kyū (2) to Ik-Kyū (1)', 'Ik-Kyū (1) to Shodan', 'Shodan to Nidan', 'Nidan to Sandan', 'Sandan to Yondan', 'Yondan to Godan'],
   },
@@ -64,6 +64,41 @@ function demoTopicText(topic, discipline) {
   return `Demo text: The ${topic} section for ${discipline} will contain detailed instruction, definitions, standards, and supporting training information. Final approved member content can replace this demonstration text.`
 }
 
+const karateMaterials = {
+  'karatedo-terminology': {
+    description: 'Study the essential Japanese terms used throughout KarateDō training, including commands, directions, etiquette, techniques, body areas, and counting.',
+    resources: [
+      { id: 'terminology', title: 'KarateDō Terminology - English', meta: '5-page written reference' },
+    ],
+  },
+  'bowing-procedure': {
+    description: 'Review the formal organization and sequence of the KarateDō bowing procedure, together with the ethical principles that guide conduct inside and outside the Dōjō.',
+    resources: [
+      { id: 'bowing-procedure', title: 'KarateDō Bowing Procedure', meta: '3-page illustrated procedure' },
+      { id: 'dojo-kun', title: 'Dōjō-Kun: The Five Ethical Principles of KarateDō', meta: '3-page written guide' },
+    ],
+  },
+  'kihon-dosa': {
+    description: 'Kihon-Dōsa develops the foundational actions, positions, and habits required for safe and correct KarateDō practice. Select a topic below to open its written curriculum.',
+    subtopics: [
+      { id: 'soji', title: 'Sōji', description: 'Cleaning the Dōjō as a practice of respect, discipline, humility, and spiritual refinement.', meta: '1-page written lesson' },
+      { id: 'tachi-kata', title: 'Tachi-Kata', description: 'Basic stances, posture, balance, stability, synchronization, and control.', meta: '8-page illustrated curriculum' },
+      { id: 'fundamentals', title: 'Fundamentals', description: 'Core technical foundations that prepare students for progressive KarateDō training.', meta: '4-page written curriculum' },
+      { id: 'shoshinsha', title: 'Shoshinsha', description: 'Beginning-level Kihon-Dōsa techniques and structured foundational practice.', meta: '15-page illustrated curriculum' },
+    ],
+  },
+}
+
+function MaterialLink({ material }) {
+  return (
+    <a className="training-material-card" href={`/api/training/material/karatedo/${material.id}`} target="_blank" rel="noreferrer">
+      <span className="training-material-icon" aria-hidden="true">PDF</span>
+      <span><strong>{material.title}</strong><small>{material.meta}</small></span>
+      <span className="training-material-action">Open ↗</span>
+    </a>
+  )
+}
+
 export default function TrainingProgram() {
   const [session, setSession] = useState({ loading: true, authenticated: false, programs: [] })
   const [credentials, setCredentials] = useState({ username: '', password: '' })
@@ -71,6 +106,7 @@ export default function TrainingProgram() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [activeTabs, setActiveTabs] = useState(() => Object.fromEntries(disciplines.map(({ id, topics }) => [id, topicId(topics[0])])))
+  const [activeKihonTopic, setActiveKihonTopic] = useState('soji')
 
   useEffect(() => {
     fetch('/api/training/session')
@@ -202,6 +238,7 @@ export default function TrainingProgram() {
             const unlocked = session.programs?.includes(discipline.id)
             const activeTab = activeTabs[discipline.id] || topicId(discipline.topics[0])
             const activeTopic = discipline.topics.find((topic) => topicId(topic) === activeTab) || discipline.topics[0]
+            const materialSection = discipline.id === 'karatedo' ? karateMaterials[activeTab] : null
             return (
               <article id={discipline.id} className={`training-program-card training-program-page ${unlocked ? 'is-unlocked' : 'is-locked'}`} key={discipline.id}>
                 <div className="training-program-title">
@@ -238,7 +275,28 @@ export default function TrainingProgram() {
                     <div className="training-program-tab-panel" role="tabpanel">
                       <p className="chart-section-label">{discipline.name}</p>
                       <h4>{activeTopic}</h4>
-                      <p>{demoTopicText(activeTopic, discipline.name)}</p>
+                      <p>{materialSection?.description || demoTopicText(activeTopic, discipline.name)}</p>
+                      {materialSection?.resources && (
+                        <div className="training-material-list">
+                          {materialSection.resources.map((material) => <MaterialLink material={material} key={material.id} />)}
+                        </div>
+                      )}
+                      {materialSection?.subtopics && (
+                        <div className="kihon-materials">
+                          <div className="kihon-subtopic-tabs" role="tablist" aria-label="Kihon-Dōsa curriculum topics">
+                            {materialSection.subtopics.map((topic) => (
+                              <button type="button" role="tab" aria-selected={activeKihonTopic === topic.id} className={activeKihonTopic === topic.id ? 'is-active' : ''} onClick={() => setActiveKihonTopic(topic.id)} key={topic.id}>{topic.title}</button>
+                            ))}
+                          </div>
+                          {materialSection.subtopics.filter((topic) => topic.id === activeKihonTopic).map((topic) => (
+                            <div className="kihon-subtopic-panel" role="tabpanel" key={topic.id}>
+                              <h5>{topic.title}</h5>
+                              <p>{topic.description}</p>
+                              <MaterialLink material={topic} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="protected-curriculum-section">
