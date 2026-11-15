@@ -70,22 +70,22 @@ TRAINING_PROGRAMS = {
 }
 
 CURRICULUM_FILES = {
-    'karatedo': {'document': 'karatedo-curriculum.wbsk', 'preview': 'karatedo-preview.wbsk', 'download': 'KarateDo-Sosa-Kai-Curriculum.pdf'},
-    'kobudo': {'document': 'kobudo-curriculum.wbsk', 'preview': 'kobudo-preview.wbsk', 'download': 'Ryu-Kyu-Kobudo-Sosa-Kai-Curriculum.pdf'},
-    'iaido': {'document': 'iaido-curriculum.wbsk', 'preview': 'iaido-preview.wbsk', 'download': 'Iaido-Tora-Ryu-Sosa-Kai-Curriculum.pdf'},
-    'taijutsu': {'document': 'taijutsu-curriculum.wbsk', 'preview': 'taijutsu-preview.wbsk', 'download': 'Tai-Jutsu-Godai-Ryu-Sosa-Kai-Curriculum.pdf'},
-    'ninpo': {'document': 'ninpo-curriculum.wbsk', 'preview': 'ninpo-preview.wbsk', 'download': 'Yukibushi-Ninpo-Kai-Curriculum.pdf'},
+    'karatedo': {'document': 'karatedo-curriculum.wbsk', 'preview': 'karatedo-preview.wbsk', 'content': 'karatedo-curriculum-content.wbsk', 'download': 'KarateDo-Sosa-Kai-Curriculum.pdf'},
+    'kobudo': {'document': 'kobudo-curriculum.wbsk', 'preview': 'kobudo-preview.wbsk', 'content': 'kobudo-curriculum-content.wbsk', 'download': 'Ryu-Kyu-Kobudo-Sosa-Kai-Curriculum.pdf'},
+    'iaido': {'document': 'iaido-curriculum.wbsk', 'preview': 'iaido-preview.wbsk', 'content': 'iaido-curriculum-content.wbsk', 'download': 'Iaido-Tora-Ryu-Sosa-Kai-Curriculum.pdf'},
+    'taijutsu': {'document': 'taijutsu-curriculum.wbsk', 'preview': 'taijutsu-preview.wbsk', 'content': 'taijutsu-curriculum-content.wbsk', 'download': 'Tai-Jutsu-Godai-Ryu-Sosa-Kai-Curriculum.pdf'},
+    'ninpo': {'document': 'ninpo-curriculum.wbsk', 'preview': 'ninpo-preview.wbsk', 'content': 'ninpo-curriculum-content.wbsk', 'download': 'Yukibushi-Ninpo-Kai-Curriculum.pdf'},
 }
 
 TRAINING_MATERIAL_FILES = {
     'karatedo': {
-        'terminology': {'document': 'karatedo-terminology.wbsk', 'download': 'KarateDo-Terminology-English.pdf'},
-        'bowing-procedure': {'document': 'karatedo-bowing-procedure.wbsk', 'download': 'KarateDo-Bowing-Procedure.pdf'},
-        'dojo-kun': {'document': 'karatedo-dojo-kun.wbsk', 'download': 'KarateDo-Dojo-Kun.pdf'},
-        'soji': {'document': 'karatedo-kihon-dosa-soji.wbsk', 'download': 'KarateDo-Kihon-Dosa-Soji.pdf'},
-        'tachi-kata': {'document': 'karatedo-kihon-dosa-tachi-kata.wbsk', 'download': 'KarateDo-Kihon-Dosa-Tachi-Kata.pdf'},
-        'fundamentals': {'document': 'karatedo-kihon-dosa-fundamentals.wbsk', 'download': 'KarateDo-Kihon-Dosa-Fundamentals.pdf'},
-        'shoshinsha': {'document': 'karatedo-kihon-dosa-shoshinsha.wbsk', 'download': 'KarateDo-Kihon-Dosa-Shoshinsha.pdf'},
+        'terminology': {'document': 'karatedo-terminology.wbsk', 'content': 'karatedo-terminology-content.wbsk', 'download': 'KarateDo-Terminology-English.pdf'},
+        'bowing-procedure': {'document': 'karatedo-bowing-procedure.wbsk', 'content': 'karatedo-bowing-procedure-content.wbsk', 'download': 'KarateDo-Bowing-Procedure.pdf'},
+        'dojo-kun': {'document': 'karatedo-dojo-kun.wbsk', 'content': 'karatedo-dojo-kun-content.wbsk', 'download': 'KarateDo-Dojo-Kun.pdf'},
+        'soji': {'document': 'karatedo-kihon-dosa-soji.wbsk', 'content': 'karatedo-soji-content.wbsk', 'download': 'KarateDo-Kihon-Dosa-Soji.pdf'},
+        'tachi-kata': {'document': 'karatedo-kihon-dosa-tachi-kata.wbsk', 'content': 'karatedo-tachi-kata-content.wbsk', 'download': 'KarateDo-Kihon-Dosa-Tachi-Kata.pdf'},
+        'fundamentals': {'document': 'karatedo-kihon-dosa-fundamentals.wbsk', 'content': 'karatedo-fundamentals-content.wbsk', 'download': 'KarateDo-Kihon-Dosa-Fundamentals.pdf'},
+        'shoshinsha': {'document': 'karatedo-kihon-dosa-shoshinsha.wbsk', 'content': 'karatedo-shoshinsha-content.wbsk', 'download': 'KarateDo-Kihon-Dosa-Shoshinsha.pdf'},
     },
 }
 
@@ -297,6 +297,22 @@ def decrypt_training_material(program, material, password):
     return AESGCM(key).decrypt(nonce, ciphertext, associated_data.encode('utf-8'))
 
 
+def decrypt_native_content(filename, password, associated_data):
+    encrypted_path = os.path.join(PROTECTED_CURRICULA_DIR, filename)
+    with open(encrypted_path, 'rb') as encrypted_file:
+        payload = encrypted_file.read()
+    if len(payload) < 33 or payload[:4] != b'WBSK':
+        raise ValueError('Invalid protected native content')
+    salt = payload[4:20]
+    nonce = payload[20:32]
+    ciphertext = payload[32:]
+    key = PBKDF2HMAC(
+        algorithm=hashes.SHA256(), length=32, salt=salt, iterations=390000
+    ).derive(password.encode('utf-8'))
+    plaintext = AESGCM(key).decrypt(nonce, ciphertext, associated_data.encode('utf-8'))
+    return json.loads(plaintext.decode('utf-8'))
+
+
 def normalized_programs(values):
     if values == '*':
         return sorted(TRAINING_PROGRAMS)
@@ -464,6 +480,59 @@ def training_unlock_program():
     unlocked.add(program)
     session['training_programs'] = sorted(unlocked)
     return jsonify({'programs': sorted(unlocked)})
+
+
+@app.route('/api/training/content/<program>', methods=['GET'])
+@training_required
+def training_curriculum_content(program):
+    program = clean_text(program, 40).lower()
+    if program not in CURRICULUM_FILES:
+        return jsonify({'error': 'Unknown training program'}), 404
+    if program not in set(normalized_programs(session.get('training_programs', []))):
+        return jsonify({'error': 'Enter this program password first'}), 403
+    configured_password = safe_json_environment('TRAINING_PROGRAM_PASSWORDS').get(program)
+    if not configured_password:
+        return jsonify({'error': 'Access for this program has not been configured yet'}), 503
+    try:
+        content = decrypt_native_content(
+            CURRICULUM_FILES[program]['content'],
+            str(configured_password),
+            f'{program}-curriculum-content',
+        )
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception('Native curriculum content could not be opened for %s', program)
+        return jsonify({'error': 'This curriculum is temporarily unavailable'}), 503
+    response = jsonify(content)
+    response.headers['Cache-Control'] = 'private, no-store, max-age=0'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@app.route('/api/training/content/<program>/<material>', methods=['GET'])
+@training_required
+def training_material_content(program, material):
+    program = clean_text(program, 40).lower()
+    material = clean_text(material, 80).lower()
+    if program not in TRAINING_MATERIAL_FILES or material not in TRAINING_MATERIAL_FILES[program]:
+        return jsonify({'error': 'Unknown training material'}), 404
+    if program not in set(normalized_programs(session.get('training_programs', []))):
+        return jsonify({'error': 'Enter this program password first'}), 403
+    configured_password = safe_json_environment('TRAINING_PROGRAM_PASSWORDS').get(program)
+    if not configured_password:
+        return jsonify({'error': 'Access for this program has not been configured yet'}), 503
+    try:
+        content = decrypt_native_content(
+            TRAINING_MATERIAL_FILES[program][material]['content'],
+            str(configured_password),
+            f'{program}-material-content-{material}',
+        )
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception('Native training material could not be opened: %s/%s', program, material)
+        return jsonify({'error': 'This training material is temporarily unavailable'}), 503
+    response = jsonify(content)
+    response.headers['Cache-Control'] = 'private, no-store, max-age=0'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 @app.route('/api/training/curriculum/<program>', methods=['GET'])

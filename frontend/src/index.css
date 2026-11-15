@@ -1239,6 +1239,10 @@ body {
 }
 
 .training-material-card {
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -1250,6 +1254,11 @@ body {
     color: #183a5b;
     text-decoration: none;
     transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.training-material-card.is-active {
+    border-color: #1b9a5a;
+    background: #edf8f2;
 }
 
 .training-material-card:hover {
@@ -1492,6 +1501,123 @@ body {
     border: 1px solid #cbd8e5;
     border-radius: 6px;
     background: #f5f7f9;
+}
+
+.native-curriculum-toggle {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-radius: 8px;
+    background: #27639e;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.native-curriculum-toggle:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.native-content-status {
+    margin: 1rem 0;
+    color: #4b6072;
+    font-weight: 700;
+}
+
+.native-training-document {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.native-document-heading {
+    padding: 1.25rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #173b5d, #27639e);
+    color: #fff;
+}
+
+.native-document-heading span {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.native-document-heading h5 {
+    margin: 0.35rem 0;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.native-document-heading p {
+    margin: 0;
+    color: #e4eef8;
+}
+
+.native-document-page {
+    overflow: hidden;
+    border: 1px solid #d5e0e9;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(24, 54, 82, 0.08);
+}
+
+.native-page-number {
+    padding: 0.65rem 1.1rem;
+    background: #edf3f8;
+    color: #27639e;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.native-page-copy {
+    padding: 1.35rem clamp(1rem, 3vw, 2rem);
+}
+
+.native-page-copy h6 {
+    margin: 1.3rem 0 0.7rem;
+    color: #183a5b;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+    line-height: 1.35;
+}
+
+.native-page-copy h6:first-child {
+    margin-top: 0;
+}
+
+.native-page-copy p {
+    margin: 0.35rem 0;
+    color: #344d62;
+    line-height: 1.65;
+}
+
+.native-page-copy .native-numbered-line {
+    display: grid;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid #e4ebf1;
+    background: #fbfcfd;
+}
+
+.native-page-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+    padding: 0 1.35rem 1.35rem;
+}
+
+.native-page-images img {
+    width: 100%;
+    max-height: 520px;
+    border: 1px solid #d5e0e9;
+    border-radius: 8px;
+    background: #f7f9fb;
+    object-fit: contain;
 }
 
 .training-program-card summary {

@@ -99,13 +99,46 @@ const karateMaterials = {
   },
 }
 
-function MaterialLink({ material }) {
+function NativeDocument({ document, title }) {
+  if (!document?.pages?.length) return null
   return (
-    <a className="training-material-card" href={`/api/training/material/karatedo/${material.id}`} target="_blank" rel="noreferrer">
-      <span className="training-material-icon" aria-hidden="true">PDF</span>
-      <span><strong>{material.title}</strong><small>{material.meta}</small></span>
-      <span className="training-material-action">Open ↗</span>
-    </a>
+    <div className="native-training-document">
+      <div className="native-document-heading">
+        <span>Website Curriculum</span>
+        <h5>{title}</h5>
+        <p>Complete written and illustrated content is displayed below. No PDF viewer or download is required.</p>
+      </div>
+      {document.pages.map((page) => (
+        <section className="native-document-page" key={page.number}>
+          <div className="native-page-number">Section {page.number}</div>
+          <div className="native-page-copy">
+            {page.lines.map((line, index) => {
+              const isHeading = line.length < 95 && line === line.toUpperCase() && /[A-ZÀ-Ž]/.test(line)
+              const isNumbered = /^\d{1,2}[.)]?\s+/.test(line)
+              if (isHeading) return <h6 key={`${page.number}-${index}`}>{line}</h6>
+              return <p className={isNumbered ? 'native-numbered-line' : ''} key={`${page.number}-${index}`}>{line}</p>
+            })}
+          </div>
+          {page.images?.length > 0 && (
+            <div className="native-page-images">
+              {page.images.map((image, index) => (
+                <img src={`data:${image.mime};base64,${image.data}`} alt={`${title} illustration ${index + 1}`} loading="lazy" key={`${page.number}-${image.name}-${index}`} />
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function MaterialButton({ material, active, loading, onClick }) {
+  return (
+    <button className={`training-material-card ${active ? 'is-active' : ''}`} type="button" onClick={onClick}>
+      <span className="training-material-icon" aria-hidden="true">READ</span>
+      <span><strong>{material.title}</strong><small>{material.meta} - formatted for this website</small></span>
+      <span className="training-material-action">{loading ? 'Loading…' : active ? 'Hide' : 'Read here'}</span>
+    </button>
   )
 }
 
@@ -132,6 +165,9 @@ export default function TrainingProgram() {
   const [busy, setBusy] = useState(false)
   const [activeTabs, setActiveTabs] = useState(() => Object.fromEntries(disciplines.map(({ id, topics }) => [id, topicId(topics[0])])))
   const [activeKihonTopic, setActiveKihonTopic] = useState('soji')
+  const [nativeContent, setNativeContent] = useState({})
+  const [nativeLoading, setNativeLoading] = useState({})
+  const [openMaterial, setOpenMaterial] = useState('')
 
   useEffect(() => {
     fetch('/api/training/session')
@@ -186,6 +222,33 @@ export default function TrainingProgram() {
     await fetch('/api/training/logout', { method: 'POST' })
     setSession({ loading: false, authenticated: false, programs: [] })
     setMessage('')
+  }
+
+  async function loadNativeContent(program, material = '') {
+    const key = material ? `${program}:${material}` : `${program}:curriculum`
+    if (nativeContent[key] || nativeLoading[key]) return
+    setNativeLoading((current) => ({ ...current, [key]: true }))
+    try {
+      const suffix = material ? `/${material}` : ''
+      const response = await fetch(`/api/training/content/${program}${suffix}`)
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Content could not be loaded')
+      setNativeContent((current) => ({ ...current, [key]: data }))
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setNativeLoading((current) => ({ ...current, [key]: false }))
+    }
+  }
+
+  function toggleMaterial(material) {
+    const key = `karatedo:${material.id}`
+    if (openMaterial === material.id) {
+      setOpenMaterial('')
+      return
+    }
+    setOpenMaterial(material.id)
+    loadNativeContent('karatedo', material.id)
   }
 
   if (session.loading) {
@@ -303,7 +366,16 @@ export default function TrainingProgram() {
                       <p>{materialSection?.description || demoTopicText(activeTopic, discipline.name)}</p>
                       {materialSection?.resources && (
                         <div className="training-material-list">
-                          {materialSection.resources.map((material) => <MaterialLink material={material} key={material.id} />)}
+                          {materialSection.resources.map((material) => {
+                            const key = `karatedo:${material.id}`
+                            return (
+                              <div key={material.id}>
+                                <MaterialButton material={material} active={openMaterial === material.id} loading={nativeLoading[key]} onClick={() => toggleMaterial(material)} />
+                                {openMaterial === material.id && nativeLoading[key] && <p className="native-content-status">Preparing the complete lesson…</p>}
+                                {openMaterial === material.id && nativeContent[key] && <NativeDocument document={nativeContent[key]} title={material.title} />}
+                              </div>
+                            )
+                          })}
                         </div>
                       )}
                       {materialSection?.videos && (
@@ -322,7 +394,9 @@ export default function TrainingProgram() {
                             <div className="kihon-subtopic-panel" role="tabpanel" key={topic.id}>
                               <h5>{topic.title}</h5>
                               <p>{topic.description}</p>
-                              <MaterialLink material={topic} />
+                              <MaterialButton material={topic} active={openMaterial === topic.id} loading={nativeLoading[`karatedo:${topic.id}`]} onClick={() => toggleMaterial(topic)} />
+                              {openMaterial === topic.id && nativeLoading[`karatedo:${topic.id}`] && <p className="native-content-status">Preparing the complete lesson…</p>}
+                              {openMaterial === topic.id && nativeContent[`karatedo:${topic.id}`] && <NativeDocument document={nativeContent[`karatedo:${topic.id}`]} title={topic.title} />}
                             </div>
                           ))}
                         </div>
@@ -335,11 +409,10 @@ export default function TrainingProgram() {
                         <h4>Complete {discipline.name} Curriculum</h4>
                       </div>
                       <div className="protected-curriculum-viewer">
-                        <div className="protected-curriculum-actions">
-                          <strong>{discipline.name} Curriculum</strong>
-                          <a href={`/api/training/curriculum/${discipline.id}`} target="_blank" rel="noreferrer">Open full size ↗</a>
-                        </div>
-                        <img src={`/api/training/curriculum/${discipline.id}/preview`} alt={`${discipline.name} protected curriculum`} />
+                        <button className="native-curriculum-toggle" type="button" onClick={() => loadNativeContent(discipline.id)} disabled={nativeLoading[`${discipline.id}:curriculum`]}>
+                          {nativeLoading[`${discipline.id}:curriculum`] ? 'Preparing curriculum…' : nativeContent[`${discipline.id}:curriculum`] ? 'Complete curriculum shown below' : 'Read the complete curriculum on this page'}
+                        </button>
+                        {nativeContent[`${discipline.id}:curriculum`] && <NativeDocument document={nativeContent[`${discipline.id}:curriculum`]} title={`${discipline.name} Curriculum`} />}
                         <details>
                           <summary>View Ranking Requirements</summary>
                           <ol>{discipline.ranks.map((rank) => <li key={rank}>{rank}</li>)}</ol>
