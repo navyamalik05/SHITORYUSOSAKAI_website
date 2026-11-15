@@ -77,6 +77,16 @@ const karateMaterials = {
       { id: 'bowing-procedure', title: 'KarateDō Bowing Procedure', meta: '3-page illustrated procedure' },
       { id: 'dojo-kun', title: 'Dōjō-Kun: The Five Ethical Principles of KarateDō', meta: '3-page written guide' },
     ],
+    videos: [
+      { title: 'Greeting Ceremony Reihō 礼法', instructor: 'Hanshi Jorge Jr.', url: 'https://www.youtube-nocookie.com/embed/qfvwey3AdmA' },
+    ],
+  },
+  'junbi-undo': {
+    description: 'Follow the two-part Junbi-Undō preparation sequence demonstrated by Hanshi Jorge Jr. These lessons introduce the coordinated warm-up and conditioning practice used before technical KarateDō training.',
+    videos: [
+      { title: 'Junbi-Undō - First Part', instructor: 'Hanshi Jorge Jr.', url: 'https://www.youtube-nocookie.com/embed/oWixk1aW_0k' },
+      { title: 'Junbi-Undō - Second Part', instructor: 'Hanshi Jorge Jr.', url: 'https://www.youtube-nocookie.com/embed/6ppuEOzWkm8' },
+    ],
   },
   'kihon-dosa': {
     description: 'Kihon-Dōsa develops the foundational actions, positions, and habits required for safe and correct KarateDō practice. Select a topic below to open its written curriculum.',
@@ -96,6 +106,21 @@ function MaterialLink({ material }) {
       <span><strong>{material.title}</strong><small>{material.meta}</small></span>
       <span className="training-material-action">Open ↗</span>
     </a>
+  )
+}
+
+function TrainingVideo({ video }) {
+  return (
+    <article className="training-video-card">
+      <div className="training-video-frame">
+        <iframe src={video.url} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+      </div>
+      <div className="training-video-copy">
+        <span>Official Training Video</span>
+        <h5>{video.title}</h5>
+        <p>Instructor: {video.instructor}</p>
+      </div>
+    </article>
   )
 }
 
@@ -279,6 +304,11 @@ export default function TrainingProgram() {
                       {materialSection?.resources && (
                         <div className="training-material-list">
                           {materialSection.resources.map((material) => <MaterialLink material={material} key={material.id} />)}
+                        </div>
+                      )}
+                      {materialSection?.videos && (
+                        <div className="training-video-grid">
+                          {materialSection.videos.map((video) => <TrainingVideo video={video} key={video.url} />)}
                         </div>
                       )}
                       {materialSection?.subtopics && (
