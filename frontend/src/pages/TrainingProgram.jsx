@@ -243,6 +243,18 @@ export default function TrainingProgram() {
     }
   }
 
+  useEffect(() => {
+    if (!session.programs?.includes('karatedo')) return
+    const activeKarateTab = activeTabs.karatedo
+    const section = karateMaterials[activeKarateTab]
+    section?.resources?.forEach((material) => {
+      const key = `karatedo:${material.id}`
+      if (!nativeContent[key] && !nativeLoading[key]) {
+        loadNativeContent('karatedo', material.id)
+      }
+    })
+  }, [session.programs, activeTabs.karatedo])
+
   function toggleMaterial(material) {
     const key = `karatedo:${material.id}`
     if (openMaterial === material.id) {
@@ -369,15 +381,14 @@ export default function TrainingProgram() {
                       <h4>{activeTopic}</h4>
                       <p>{materialSection?.description || demoTopicText(activeTopic, discipline.name)}</p>
                       {materialSection?.resources && (
-                        <div className="training-material-list">
+                        <div className="training-material-list native-material-sections">
                           {materialSection.resources.map((material) => {
                             const key = `karatedo:${material.id}`
                             return (
-                              <div key={material.id}>
-                                <MaterialButton material={material} active={openMaterial === material.id} loading={nativeLoading[key]} onClick={() => toggleMaterial(material)} />
-                                {openMaterial === material.id && nativeLoading[key] && <p className="native-content-status">Preparing the complete lesson…</p>}
-                                {openMaterial === material.id && nativeContent[key] && <NativeDocument document={nativeContent[key]} title={material.title} />}
-                              </div>
+                              <section className="native-material-section" key={material.id}>
+                                {nativeLoading[key] && <p className="native-content-status">Preparing {material.title}…</p>}
+                                {nativeContent[key] && <NativeDocument document={nativeContent[key]} title={material.title} />}
+                              </section>
                             )
                           })}
                         </div>
