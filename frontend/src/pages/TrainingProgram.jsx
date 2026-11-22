@@ -7,7 +7,9 @@ const disciplines = [
     name: 'KarateDō',
     logo: '/images/logo-karatedo.jpg',
     curriculumTitle: 'KarateDō Shitō-Ryū Sosa-Kai Curriculum',
-    description: 'KarateDō developed in Okinawa, particularly in the regions of Naha, Shuri, and Tomari, whose martial traditions contributed to the evolution of this art. World Budō Sosa-Kai remains committed to preserving and transmitting the traditional Kata and training curriculum of Sōke Kenwa Mabuni, drawing upon the teachings and guidance received from Daishi Murata. Our purpose is to preserve this technical and historical legacy and pass it faithfully to future generations as part of our commitment to Budō.',
+    introHeading: 'WELCOME TO THE SHITŌ-RYŪ SOSA-KAI DŌJŌ OF KNOWLEDGE,',
+    description: 'KarateDō developed in Okinawa (沖縄), particularly in the regions of Naha, Shuri, and Tomari, whose martial traditions contributed to the evolution of this art. The Shitō-Ryū style was founded by Sōke Kenwa Mabuni, who originated from Shuri. Its name combines references to his teachers, Ankō Itosu and Kanryō Higaonna, while Ryū (流) means “style”. Following the passing of Sōke Kenwa Mabuni, different organizations and technical approaches emerged within Shitō-Ryū. Over time, some Kata and elements of the original curriculum underwent modifications, while other groups sought to preserve the traditional teachings.',
+    descriptionContinuation: 'World Budō Sosa-Kai remains committed to preserving and transmitting the traditional Kata and training curriculum of Sōke Kenwa Mabuni, drawing upon the teachings and guidance received from Daishi Murata during their meetings in 1989 and 1993. Our purpose is to preserve this technical and historical legacy and pass it faithfully on to future generations as part of our commitment to Budō.',
     topics: ['KarateDō Terminology', 'Bowing Procedure', 'Junbi-Undō', 'Kihon-Dōsa', 'Kata', 'Bunkai-Kumite', 'Kumite', 'Kuro-Obi Chart', 'Ranking Requirements'],
     ranks: ['Jū-Kyū (10) to Kyū-Kyū (9)', 'Kyū-Kyū (9) to Hachi-Kyū (8)', 'Hachi-Kyū (8) to Nana-Kyū (7)', 'Nana-Kyū (7) to Roku-Kyū (6)', 'Roku-Kyū (6) to Go-Kyū (5)', 'Go-Kyū (5) to Yon-Kyū (4)', 'Yon-Kyū (4) to San-Kyū (3)', 'San-Kyū (3) to Ni-Kyū (2)', 'Ni-Kyū (2) to Ik-Kyū (1)', 'Ik-Kyū (1) to Shodan', 'Shodan to Nidan', 'Nidan to Sandan', 'Sandan to Yondan', 'Yondan to Godan'],
   },
@@ -339,7 +341,9 @@ export default function TrainingProgram() {
                     <div className="training-program-description">
                       <p className="chart-section-label">DŌJŌ OF KNOWLEDGE</p>
                       <h4>{discipline.curriculumTitle}</h4>
+                      {discipline.introHeading && <h5>{discipline.introHeading}</h5>}
                       <p>{discipline.description}</p>
+                      {discipline.descriptionContinuation && <p>{discipline.descriptionContinuation}</p>}
                     </div>
 
                     <div className="training-program-tabs" role="tablist" aria-label={`${discipline.name} information`}>
@@ -403,22 +407,6 @@ export default function TrainingProgram() {
                       )}
                     </div>
 
-                    <div className="protected-curriculum-section">
-                      <div className="protected-curriculum-heading">
-                        <span>Access Granted</span>
-                        <h4>Complete {discipline.name} Curriculum</h4>
-                      </div>
-                      <div className="protected-curriculum-viewer">
-                        <button className="native-curriculum-toggle" type="button" onClick={() => loadNativeContent(discipline.id)} disabled={nativeLoading[`${discipline.id}:curriculum`]}>
-                          {nativeLoading[`${discipline.id}:curriculum`] ? 'Preparing curriculum…' : nativeContent[`${discipline.id}:curriculum`] ? 'Complete curriculum shown below' : 'Read the complete curriculum on this page'}
-                        </button>
-                        {nativeContent[`${discipline.id}:curriculum`] && <NativeDocument document={nativeContent[`${discipline.id}:curriculum`]} title={`${discipline.name} Curriculum`} />}
-                        <details>
-                          <summary>View Ranking Requirements</summary>
-                          <ol>{discipline.ranks.map((rank) => <li key={rank}>{rank}</li>)}</ol>
-                        </details>
-                      </div>
-                    </div>
                   </>
                 ) : (
                   <form className="program-unlock-panel" onSubmit={(event) => unlockProgram(event, discipline.id)}>
