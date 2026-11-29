@@ -59,7 +59,7 @@ const curriculumTopics = [
 ]
 
 function topicId(topic) {
-  return topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  return topic.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 }
 
 function demoTopicText(topic, discipline) {
@@ -74,11 +74,7 @@ const karateMaterials = {
     ],
   },
   'bowing-procedure': {
-    description: 'Review the formal organization and sequence of the KarateDō bowing procedure, together with the ethical principles that guide conduct inside and outside the Dōjō.',
-    resources: [
-      { id: 'bowing-procedure', title: 'KarateDō Bowing Procedure', meta: '3-page illustrated procedure' },
-      { id: 'dojo-kun', title: 'Dōjō-Kun: The Five Ethical Principles of KarateDō', meta: '3-page written guide' },
-    ],
+    description: '',
     videos: [
       { title: 'Greeting Ceremony Reihō 礼法', instructor: 'Hanshi Jorge Jr.', url: 'https://www.youtube-nocookie.com/embed/qfvwey3AdmA' },
     ],
@@ -379,7 +375,9 @@ export default function TrainingProgram() {
                     <div className="training-program-tab-panel" role="tabpanel">
                       <p className="chart-section-label">{discipline.name}</p>
                       <h4>{activeTopic}</h4>
-                      <p>{materialSection?.description || demoTopicText(activeTopic, discipline.name)}</p>
+                      {(materialSection?.description ?? demoTopicText(activeTopic, discipline.name)) && (
+                        <p>{materialSection?.description ?? demoTopicText(activeTopic, discipline.name)}</p>
+                      )}
                       {materialSection?.resources && (
                         <div className="training-material-list native-material-sections">
                           {materialSection.resources.map((material) => {

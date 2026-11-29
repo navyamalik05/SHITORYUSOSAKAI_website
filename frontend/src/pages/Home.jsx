@@ -143,6 +143,7 @@ export default function Home() {
             </div>
           </div>
           <DocumentTabs
+            hideTabs
             title="Daishi's Resume"
             intro="Review the official Budō resume for Sōke - Daishi Jorge Sosa Sr."
             items={[
@@ -151,10 +152,8 @@ export default function Home() {
                 label: 'Resume',
                 title: "Sōke - Daishi Jorge Sosa Sr. Resume",
                 description: 'Official resume and martial arts background of the founder of World Budō Sosa-Kai.',
-                pdf: '/documents/resumes/daishi-jorge-sosa-sr-resume-2026.pdf',
                 basePath: '/images/resumes/daishi',
                 pages: 11,
-                accordion: true,
               },
             ]}
           />

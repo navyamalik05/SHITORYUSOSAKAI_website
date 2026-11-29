@@ -98,7 +98,7 @@ function DocumentPageAccordionList({ item }) {
   )
 }
 
-export default function DocumentTabs({ title, intro, items }) {
+export default function DocumentTabs({ title, intro, items, hideTabs = false }) {
   const [activeId, setActiveId] = useState(items[0]?.id)
   const activeItem = items.find((item) => item.id === activeId) || items[0]
 
@@ -113,7 +113,7 @@ export default function DocumentTabs({ title, intro, items }) {
         </div>
       )}
 
-      <div className="document-tab-buttons" role="tablist" aria-label={title || 'Document tabs'}>
+      {!hideTabs && <div className="document-tab-buttons" role="tablist" aria-label={title || 'Document tabs'}>
         {items.map((item) => (
           <button
             type="button"
@@ -128,13 +128,14 @@ export default function DocumentTabs({ title, intro, items }) {
             {item.label}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div
         className="document-tab-panel"
         id={`${activeItem.id}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${activeItem.id}-tab`}
+        role={hideTabs ? 'region' : 'tabpanel'}
+        aria-label={hideTabs ? activeItem.title || activeItem.label : undefined}
+        aria-labelledby={hideTabs ? undefined : `${activeItem.id}-tab`}
       >
         <div className="document-tab-panel-heading">
           <div>
