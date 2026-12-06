@@ -154,6 +154,7 @@ export default function Home() {
                 description: 'Official resume and martial arts background of the founder of World Budō Sosa-Kai.',
                 basePath: '/images/resumes/daishi',
                 pages: 11,
+                accordion: true,
               },
             ]}
           />

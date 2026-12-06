@@ -75,6 +75,7 @@ const karateMaterials = {
   },
   'bowing-procedure': {
     description: '',
+    resources: [{ id: 'bowing-procedure', title: 'Bowing – Etiquette and Procedure' }],
     videos: [
       { title: 'Greeting Ceremony Reihō 礼法', instructor: 'Hanshi Jorge Jr.', url: 'https://www.youtube-nocookie.com/embed/qfvwey3AdmA' },
     ],
@@ -93,9 +94,23 @@ const karateMaterials = {
       { id: 'tachi-kata', title: 'Tachi-Kata', description: 'Basic stances, posture, balance, stability, synchronization, and control.', meta: '8-page illustrated curriculum' },
       { id: 'fundamentals', title: 'Fundamentals', description: 'Core technical foundations that prepare students for progressive KarateDō training.', meta: '4-page written curriculum' },
       { id: 'shoshinsha', title: 'Shoshinsha', description: 'Beginning-level Kihon-Dōsa techniques and structured foundational practice.', meta: '15-page illustrated curriculum' },
+      ...['Kyū-Kyū', 'Hachi-Kyū', 'Nana-Kyū', 'Roku-Kyū', 'Go-Kyū', 'Yon-Kyū', 'San-Kyū', 'Ni-Kyū', 'Ik-Kyū'].map((title) => ({ id: topicId(title), title, pending: true })),
     ],
   },
 }
+
+const shoshinshaVideos = [
+  ['Shoshinsha Program 1', 'xumZJSX0A5o'],
+  ['Shoshinsha Program 2', 'sa9-dmj6Bio'],
+  ['Shoshinsha Program 3', 'ZalNVWOQhZw'],
+  ['Shoshinsha Program 4', 'XWeN3Fg1wr8'],
+  ['Shoshinsha Program 5', 'mJAW_NqLZl4'],
+  ['Shoshinsha Review 1', 'qAgu67V084g'],
+  ['Shoshinsha Review 2', 'Qp_haJk4Wn0'],
+  ['Greeting Ceremony Reihō 礼法', 'qfvwey3AdmA'],
+  ['Junbi-Undō — First Part', 'oWixk1aW_0k'],
+  ['Junbi-Undō — Second Part', '6ppuEOzWkm8'],
+].map(([title, id]) => ({ title, instructor: 'Hanshi Jorge Jr.', url: `https://www.youtube-nocookie.com/embed/${id}` }))
 
 function NativeDocument({ document, title }) {
   if (!document?.pages?.length) return null
@@ -109,7 +124,13 @@ function NativeDocument({ document, title }) {
       {document.pages.map((page) => (
         <section className="native-document-page" key={page.number}>
           <div className="native-page-number">Section {page.number}</div>
+          {page.chart && <img className="bowing-organization-chart" src={`data:${page.chart.mime};base64,${page.chart.data}`} alt="Chart A: Organization of the Bowing, showing instructor and student positions and facing directions" />}
           <div className="native-page-copy">
+            {page.blocks?.map((block, index) => block.type === 'heading'
+              ? <h6 key={index}>{block.text}</h6>
+              : block.type === 'list'
+                ? <ol className="bowing-instructions" key={index}>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ol>
+                : <p key={index}>{block.text}</p>)}
             {page.lines.map((line, index) => {
               const isHeading = line.length < 95 && line === line.toUpperCase() && /[A-ZÀ-Ž]/.test(line)
               const isNumbered = /^\d{1,2}[.)]?\s+/.test(line)
@@ -398,16 +419,17 @@ export default function TrainingProgram() {
                       )}
                       {materialSection?.subtopics && (
                         <div className="kihon-materials">
-                          <div className="kihon-subtopic-tabs" role="tablist" aria-label="Kihon-Dōsa curriculum topics">
+                          <div className="kihon-subtopic-tabs" role="tablist" aria-orientation="vertical" aria-label="Kihon-Dōsa curriculum topics">
                             {materialSection.subtopics.map((topic) => (
-                              <button type="button" role="tab" aria-selected={activeKihonTopic === topic.id} className={activeKihonTopic === topic.id ? 'is-active' : ''} onClick={() => setActiveKihonTopic(topic.id)} key={topic.id}>{topic.title}</button>
+                              <button type="button" role="tab" id={`kihon-${topic.id}-tab`} aria-controls={`kihon-${topic.id}-panel`} aria-selected={activeKihonTopic === topic.id} className={activeKihonTopic === topic.id ? 'is-active' : ''} onClick={() => setActiveKihonTopic(topic.id)} key={topic.id}>{topic.title}<span aria-hidden="true">›</span></button>
                             ))}
                           </div>
                           {materialSection.subtopics.filter((topic) => topic.id === activeKihonTopic).map((topic) => (
-                            <div className="kihon-subtopic-panel" role="tabpanel" key={topic.id}>
+                            <div className="kihon-subtopic-panel" role="tabpanel" id={`kihon-${topic.id}-panel`} aria-labelledby={`kihon-${topic.id}-tab`} key={topic.id}>
                               <h5>{topic.title}</h5>
-                              <p>{topic.description}</p>
-                              <MaterialButton material={topic} active={openMaterial === topic.id} loading={nativeLoading[`karatedo:${topic.id}`]} onClick={() => toggleMaterial(topic)} />
+                              <p>{topic.pending ? 'Training materials for this level will be added soon.' : topic.description}</p>
+                              {topic.id === 'soji' ? <iframe className="soji-pdf" src="/api/training/material/karatedo/soji#toolbar=0" title="Sōji — Cleaning the Dōjō, complete document" /> : !topic.pending && <MaterialButton material={topic} active={openMaterial === topic.id} loading={nativeLoading[`karatedo:${topic.id}`]} onClick={() => toggleMaterial(topic)} />}
+                              {topic.id === 'shoshinsha' && <div className="training-video-grid">{shoshinshaVideos.map((video) => <TrainingVideo video={video} key={video.url} />)}</div>}
                               {openMaterial === topic.id && nativeLoading[`karatedo:${topic.id}`] && <p className="native-content-status">Preparing the complete lesson…</p>}
                               {openMaterial === topic.id && nativeContent[`karatedo:${topic.id}`] && <NativeDocument document={nativeContent[`karatedo:${topic.id}`]} title={topic.title} />}
                             </div>
