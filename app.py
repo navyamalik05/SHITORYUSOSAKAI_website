@@ -79,6 +79,9 @@ CURRICULUM_FILES = {
 
 TRAINING_MATERIAL_FILES = {
     'karatedo': {
+        'kata-soul': {'document': 'karatedo-kata-soul.wbsk', 'content': 'karatedo-kata-soul-content.wbsk', 'download': 'Kata-Soul-of-KarateDo.pdf'},
+        'kata-table': {'document': 'karatedo-kata-table.wbsk', 'content': 'karatedo-kata-table-content.wbsk', 'download': 'KarateDo-Kata-Table-2026.pdf'},
+        'ranking-requirements': {'document': 'karatedo-ranking-requirements.wbsk', 'content': 'karatedo-ranking-requirements-content.wbsk', 'download': 'Ranking-Requirements-2026.pdf'},
         'terminology': {'document': 'karatedo-terminology.wbsk', 'content': 'karatedo-terminology-content.wbsk', 'download': 'KarateDo-Terminology-English.pdf'},
         'bowing-procedure': {'document': 'karatedo-bowing-procedure.wbsk', 'content': 'karatedo-bowing-procedure-content.wbsk', 'download': 'KarateDo-Bowing-Procedure.pdf'},
         'dojo-kun': {'document': 'karatedo-dojo-kun.wbsk', 'content': 'karatedo-dojo-kun-content.wbsk', 'download': 'KarateDo-Dojo-Kun.pdf'},

@@ -3691,3 +3691,10 @@ body {
         text-align: center;
     }
 }
+.curriculum-table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.curriculum-table { width: 100%; border-collapse: collapse; min-width: 540px; text-align: left; }
+.curriculum-table caption { text-align: left; font-weight: 700; padding: 0 0 1rem; color: #193c60; }
+.curriculum-table th { background: #215d96; color: white; }
+.curriculum-table th, .curriculum-table td { padding: 12px 16px; border: 1px solid #d7e2ea; vertical-align: top; }
+.curriculum-table tbody tr:nth-child(even) { background: #f0f6f8; }
+.curriculum-requirements-list { padding-left: 1.5rem; line-height: 1.8; color: #425c72; margin: 0 0 1.5rem; }

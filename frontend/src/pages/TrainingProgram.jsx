@@ -67,6 +67,17 @@ function demoTopicText(topic, discipline) {
 }
 
 const karateMaterials = {
+  'kata': {
+    description: '',
+    resources: [
+      { id: 'kata-soul', title: 'Kata: Soul of KarateDō' },
+      { id: 'kata-table', title: 'KarateDō Shitō-Ryū Sosa-Kai Kata Table' },
+    ],
+  },
+  'ranking-requirements': {
+    description: '',
+    resources: [{ id: 'ranking-requirements', title: 'Ranking Requirements 2026' }],
+  },
   'karatedo-terminology': {
     description: 'Study the essential Japanese terms used throughout KarateDō training, including commands, directions, etiquette, techniques, body areas, and counting.',
     resources: [
@@ -128,6 +139,10 @@ function NativeDocument({ document, title }) {
           <div className="native-page-copy">
             {page.blocks?.map((block, index) => block.type === 'heading'
               ? <h6 key={index}>{block.text}</h6>
+              : block.type === 'table'
+                ? <div className="curriculum-table-scroll" key={index} tabIndex={0} role="region" aria-label={block.caption}><table className="curriculum-table"><caption>{block.caption}</caption><thead><tr>{block.headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead><tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody></table></div>
+              : block.type === 'bullets'
+                ? <ul className="curriculum-requirements-list" key={index}>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>
               : block.type === 'list'
                 ? <ol className="bowing-instructions" key={index}>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ol>
                 : <p key={index}>{block.text}</p>)}
